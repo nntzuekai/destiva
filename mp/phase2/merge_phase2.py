@@ -74,6 +74,10 @@ def main() -> None:
             "pass_count": segment["pass_count"],
             "selected_by": ";".join(segment["selected_by"]),
             "selection_policy": segment.get("selection_policy", "heuristic"),
+            "selection_model": segment.get("selection_model", ""),
+            "selection_model_record_sha256": segment.get(
+                "selection_model_record_sha256", "",
+            ),
             "sampling_stratum": segment.get("sampling_stratum", ""),
             "sampling_diff_tertile": segment.get("sampling_diff_tertile", ""),
             "sampling_stratum_candidate_count": segment.get(
@@ -89,6 +93,10 @@ def main() -> None:
         row.update({f"input_{key}": value for key, value in segment["input_features"].items()})
         row.update(segment["features"])
         row.update(segment["boundary_features"])
+        row.update({
+            f"model_predicted_{key}": value
+            for key, value in segment.get("model_guided_prediction", {}).items()
+        })
         rows.append(row)
 
     identity = [
@@ -96,6 +104,7 @@ def main() -> None:
         "benchmark", "function", "relative_ir", "start_index", "end_index", "start_pass",
         "start_occurrence", "end_pass", "end_occurrence", "pass_count", "selected_by",
         "selection_policy", "sampling_stratum", "sampling_diff_tertile",
+        "selection_model", "selection_model_record_sha256",
         "sampling_stratum_candidate_count",
         "verdict", "censored", "measurement_valid", "wall_time_seconds",
         "verification_time_seconds", "returncode",

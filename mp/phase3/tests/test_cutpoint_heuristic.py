@@ -16,12 +16,17 @@ sys.path.insert(0, str(PHASE3))
 
 from cutpoint_heuristic import (
     NumericTransformer,
+    SegmentModel,
     baseline_hazard,
     baseline_path,
     choose_learned_path,
     grouped_folds,
     logistic_fit,
     pareto_paths,
+)
+from collect_model_guided import (
+    select_path_connected_cohort,
+    shortest_path,
 )
 
 
@@ -99,6 +104,63 @@ class CutpointHeuristicTests(unittest.TestCase):
         assignments = grouped_folds(rows, 3, 7)
         self.assertEqual(set(assignments.values()), {0, 1, 2})
         self.assertEqual(len(assignments), 12)
+
+    def test_saved_model_round_trip_preserves_predictions(self) -> None:
+        transformer = NumericTransformer(
+            requested_names=("x",), names=("x",), log_flags=(False,),
+            means=np.asarray([2.0]), standard_deviations=np.asarray([1.5]),
+        )
+        model = SegmentModel(
+            transformer=transformer,
+            cox_beta=np.asarray([0.4]),
+            event_times=np.asarray([1.0, 3.0]),
+            hazard_increments=np.asarray([0.2, 0.5]),
+            bad_beta=np.asarray([-2.0, 0.25]),
+            overhead_seconds=0.01,
+            cox_converged=True,
+            logistic_converged=True,
+        )
+        restored = SegmentModel.from_metadata(model.metadata())
+        rows = [{"x": "1"}, {"x": "4"}]
+        expected = model.predict(rows, np.asarray([0, 1]))
+        actual = restored.predict(rows, np.asarray([0, 1]))
+        for name in expected:
+            np.testing.assert_allclose(actual[name], expected[name])
+
+    def test_bounded_shortest_path_respects_segment_cap(self) -> None:
+        weights = {
+            (0, 1): 1.0, (0, 2): 10.0,
+            (1, 2): 1.0,
+        }
+        self.assertEqual(shortest_path(3, weights, 1), ((0, 2),))
+        self.assertEqual(shortest_path(3, weights, 2), ((0, 1), (1, 2)))
+
+    def test_model_guided_cohort_emits_only_missing_complete_path_edges(self) -> None:
+        predictions = {}
+        for start in range(4):
+            for end in range(start + 1, 5):
+                predictions[start, end] = {
+                    "rmst_seconds": float(end - start),
+                    "timeout_probability": 0.1,
+                    "bad_probability": 0.02,
+                    "success_probability": 0.882,
+                    "cost_seconds": float(end - start),
+                    "risk": 0.12,
+                }
+        selected, memberships, plans = select_path_connected_cohort(
+            "b/f.ll", 5, predictions, {(0, 4)},
+            max_new_segments=6, max_path_segments=3, seed=11,
+        )
+        self.assertTrue(selected)
+        self.assertNotIn((0, 4), selected)
+        self.assertLessEqual(len(selected), 6)
+        self.assertEqual(set(selected), set(memberships))
+        for plan in plans:
+            current = 0
+            for planned_edge in plan["edges"]:
+                self.assertEqual(planned_edge["start_index"], current)
+                current = planned_edge["end_index"]
+            self.assertEqual(current, 4)
 
 
 if __name__ == "__main__":

@@ -141,6 +141,26 @@ class NumericTransformer:
             np.asarray(means), np.asarray(deviations),
         )
 
+    @classmethod
+    def from_metadata(cls, metadata: dict[str, object]) -> "NumericTransformer":
+        names = tuple(str(value) for value in metadata["used_features"])
+        logged = {str(value) for value in metadata.get("log_transformed", [])}
+        means = np.asarray(metadata["means"], dtype=float)
+        deviations = np.asarray(metadata["standard_deviations"], dtype=float)
+        if not (len(names) == len(means) == len(deviations)):
+            raise ValueError("transformer metadata has inconsistent dimensions")
+        if np.any(~np.isfinite(means)) or np.any(~np.isfinite(deviations)):
+            raise ValueError("transformer metadata contains non-finite values")
+        if np.any(deviations <= 0):
+            raise ValueError("transformer standard deviations must be positive")
+        return cls(
+            tuple(str(value) for value in metadata.get("requested_features", names)),
+            names,
+            tuple(name in logged for name in names),
+            means,
+            deviations,
+        )
+
     def transform(
         self, rows: Sequence[dict[str, str]], indices: np.ndarray,
     ) -> np.ndarray:
@@ -313,6 +333,37 @@ class SegmentModel:
         return cls(
             transformer, cox_beta, event_times, increments, bad_beta,
             overhead, cox_converged, logistic_converged,
+        )
+
+    @classmethod
+    def from_metadata(cls, metadata: dict[str, object]) -> "SegmentModel":
+        transformer = NumericTransformer.from_metadata(
+            dict(metadata["transformer"]),
+        )
+        cox_beta = np.asarray(metadata["cox_beta"], dtype=float)
+        bad_beta = np.asarray(metadata["bad_logistic_intercept_and_beta"], dtype=float)
+        event_times = np.asarray(metadata["baseline_event_times_seconds"], dtype=float)
+        increments = np.asarray(metadata["baseline_hazard_increments"], dtype=float)
+        if len(cox_beta) != len(transformer.names):
+            raise ValueError("Cox coefficients do not match transformer features")
+        if len(bad_beta) != len(transformer.names) + 1:
+            raise ValueError("logistic coefficients do not match transformer features")
+        if len(event_times) != len(increments) or np.any(np.diff(event_times) < 0):
+            raise ValueError("baseline hazard metadata is inconsistent")
+        arrays = (cox_beta, bad_beta, event_times, increments)
+        if any(np.any(~np.isfinite(values)) for values in arrays):
+            raise ValueError("model metadata contains non-finite values")
+        if np.any(increments < 0):
+            raise ValueError("baseline hazard increments cannot be negative")
+        return cls(
+            transformer=transformer,
+            cox_beta=cox_beta,
+            event_times=event_times,
+            hazard_increments=increments,
+            bad_beta=bad_beta,
+            overhead_seconds=float(metadata["overhead_seconds"]),
+            cox_converged=bool(metadata.get("cox_converged", True)),
+            logistic_converged=bool(metadata.get("logistic_converged", True)),
         )
 
     def predict(
