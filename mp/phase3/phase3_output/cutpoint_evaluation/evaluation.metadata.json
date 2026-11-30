@@ -1,0 +1,61 @@
+{
+  "all_models_converged": true,
+  "baseline_methods": [
+    "end_to_end",
+    "mean",
+    "median",
+    "top2",
+    "fixed",
+    "dynamic_four",
+    "dynamic"
+  ],
+  "bootstrap_repetitions": 1000,
+  "candidate_scope": "measured_segments_only",
+  "complete": true,
+  "dataset": "/home/rkh/CETL8717/MP3/destiva/mp/phase2/phase2_output/combined_dataset.csv",
+  "dataset_sha256": "b36802a210a351802c2b12fe245e7c04b8006eac0b33d56d8d1c165a8e673502",
+  "evaluation": "function-grouped cross-fitted measured-edge policy evaluation",
+  "fold_metric_rows": 10,
+  "folds": 5,
+  "function_result_rows": 2700,
+  "functions": 300,
+  "model_features": {
+    "learned_boundary": [
+      "segment_diff_total",
+      "segment_span",
+      "segment_start_position",
+      "input_ir_instruction_count",
+      "start_ir_instruction_count",
+      "start_basic_block_count",
+      "start_cfg_edge_count",
+      "start_cyclomatic_complexity",
+      "start_dependency_edge_count",
+      "start_dependency_depth_max",
+      "start_category_memory_count",
+      "start_inst_call_count",
+      "start_inst_phi_count",
+      "abs_delta_ir_instruction_count",
+      "abs_delta_basic_block_count",
+      "abs_delta_cfg_edge_count",
+      "abs_delta_dependency_edge_count",
+      "abs_delta_dependency_depth_max"
+    ],
+    "learned_modified_count": [
+      "segment_diff_total"
+    ]
+  },
+  "output_sha256": {
+    "fold_metrics.csv": "9a2a4c1f21c4d508694e13ab92037ff81d98d8d21d2aff307d920fb7050e3d61",
+    "function_results.csv": "dff07ab97d8e0cc7a5ff24893b87d80bf66fc1a4b3c960c3a6987f952a846927",
+    "method_summary.csv": "809a8c12f47c195ec0fd730ebb26a3e4131ddf367fda4be7e90d9b62efd8239a",
+    "models.json": "d7bee2b33d0aae1a736fa9c6aac2c7c06b22228472568fbe565e196c6582c471",
+    "report.md": "5ce6df32d8ee01dda26e3f42e17fd22d45f558962773b49c563d79d5ee951fd5",
+    "selected_segments.csv": "9d91a4953673de26453902600db365dac2f1468a2577800203c5273b5027f12e"
+  },
+  "ridge": 0.5,
+  "schema_version": 1,
+  "seed": 20261130,
+  "segments": 6275,
+  "selected_segment_rows": 8745,
+  "timeout_seconds": 600.0
+}
