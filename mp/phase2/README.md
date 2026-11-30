@@ -435,3 +435,32 @@ python3 mp/phase2/merge_phase2.py \
   --results mp/phase2/work/nonheuristic_augmentation_v3_temporal_results.jsonl \
   --output mp/phase2/work/nonheuristic_augmentation_v3_dataset.csv
 ```
+
+## Statistical analysis
+
+After all four provenance units pass QC and have independent merged CSV files,
+run the offline analysis. It does not invoke LLVM, Alive2, or Z3:
+
+```sh
+MPLCONFIGDIR=/tmp/mpl-phase2-analysis \
+python3 mp/phase2/analyze_phase2.py
+```
+
+The default output directory is `mp/phase2/phase2_output`. The analysis:
+
+- harmonizes the pilot, scale-300, heuristic-completion, and non-heuristic
+  augmentation datasets while retaining their source-batch identities;
+- treats 600-second timeouts as right-censored observations;
+- reports all segments but uses nonzero-change segments as the primary subset;
+- fits adjusted Cox proportional-hazards associations with function-clustered
+  Wei-Lin sandwich uncertainty and BH multiple-testing correction;
+- repeats associations without unsupported and verification-failure records;
+- compares modified-count, context, feature-family, full, and family-ablation
+  models with five-fold function-grouped Cox cross-validation; and
+- records input hashes, configuration, convergence, cohort summaries, plots,
+  and machine-readable results.
+
+The grouped folds are analytical resamples generated during the run. They are
+not saved as permanent train/validation/test assignments. No function appears
+on both sides of a fold. The analysis requires NumPy and Matplotlib, matching
+the Phase 1 environment. On the current dataset it takes several minutes.

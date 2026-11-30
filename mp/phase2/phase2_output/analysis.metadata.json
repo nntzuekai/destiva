@@ -1,0 +1,103 @@
+{
+  "active_segments": 3554,
+  "association_method": "Cox PH with Breslow ties and function-clustered Wei-Lin sandwich SE",
+  "complete": true,
+  "errors": [],
+  "feature_families": {
+    "boundary_cfg_dependency": [
+      "start_ir_instruction_count",
+      "start_basic_block_count",
+      "start_cfg_edge_count",
+      "start_cyclomatic_complexity",
+      "start_dependency_edge_count",
+      "start_dependency_depth_max",
+      "start_category_memory_count",
+      "start_inst_call_count",
+      "start_inst_phi_count",
+      "abs_delta_ir_instruction_count",
+      "abs_delta_basic_block_count",
+      "abs_delta_cfg_edge_count",
+      "abs_delta_dependency_edge_count",
+      "abs_delta_dependency_depth_max"
+    ],
+    "instruction_categories": [
+      "cumulative_touched_post_category_arithmetic_count",
+      "cumulative_touched_post_category_bitwise_count",
+      "cumulative_touched_post_category_call_count",
+      "cumulative_touched_post_category_comparison_count",
+      "cumulative_touched_post_category_control_count",
+      "cumulative_touched_post_category_conversion_count",
+      "cumulative_touched_post_category_memory_count",
+      "cumulative_touched_post_category_vector_count"
+    ],
+    "interval_distribution": [
+      "segment_modified_pass_count",
+      "segment_unmodified_pass_count",
+      "segment_diff_max",
+      "segment_diff_mean_nonzero",
+      "segment_diff_stddev",
+      "segment_diff_top1_share",
+      "segment_diff_entropy",
+      "segment_end_position"
+    ],
+    "net_changes": [
+      "net_added_count",
+      "net_removed_count",
+      "net_modified_count",
+      "net_touched_post_category_arithmetic_count",
+      "net_touched_post_category_call_count",
+      "net_touched_post_category_comparison_count",
+      "net_touched_post_category_control_count",
+      "net_touched_post_category_memory_count",
+      "net_touched_post_constant_mentions",
+      "net_touched_post_pointer_type_mentions"
+    ],
+    "operands_types": [
+      "cumulative_touched_post_constant_mentions",
+      "cumulative_touched_post_global_operand_references",
+      "cumulative_touched_post_local_operand_references",
+      "cumulative_touched_post_integer_type_mentions",
+      "cumulative_touched_post_pointer_type_mentions",
+      "cumulative_touched_post_vector_type_mentions",
+      "cumulative_touched_post_wide_integer_mentions",
+      "cumulative_touched_post_atomic_instruction_count",
+      "cumulative_touched_post_volatile_instruction_count",
+      "cumulative_touched_post_memory_intrinsic_call_count"
+    ]
+  },
+  "folds": 5,
+  "functions": 300,
+  "input_batches": [
+    "pilot_v3",
+    "scale300_additional_v3",
+    "heuristic_completion_v3",
+    "nonheuristic_augmentation_v3"
+  ],
+  "input_datasets": {
+    "heuristic_completion_v3": {
+      "dataset": "mp/phase2/work/heuristic_completion_v3_dataset.csv",
+      "dataset_sha256": "a5e397a1722b53173fec2db954d3f03022584d911dc1b372fb893a2af2a3e12c",
+      "metadata_sha256": "a7201954b7e3e115bff48d8cb22125ff0ecf3069c8112099d81edbe1568c4773"
+    },
+    "nonheuristic_augmentation_v3": {
+      "dataset": "mp/phase2/work/nonheuristic_augmentation_v3_dataset.csv",
+      "dataset_sha256": "472ae931cf82cb63efc2166643ad97d171a2ce17387de385d87361a5061957f3",
+      "metadata_sha256": "1dc69db403dcf3d751b04b2600323bb959786b6430e1a7fdd6fdd85e72a0c6d0"
+    },
+    "pilot_v3": {
+      "dataset": "mp/phase2/work/pilot_v3_dataset.csv",
+      "dataset_sha256": "eb1734d92ac1a09839d79d593183057e4287a441b13aa6474f248f9eaec13f03",
+      "metadata_sha256": "608d9cdfcb8a2ad8eabe0bc07c24f215300bc2d73cdb5b9ffdaca9aa6289737c"
+    },
+    "scale300_additional_v3": {
+      "dataset": "mp/phase2/work/scale300_additional_v3_dataset.csv",
+      "dataset_sha256": "73e5962dbb677dbb7b3a9ece578ab93c51b80755ccef9fe0e0bf34b083ea0d18",
+      "metadata_sha256": "2e99f516fc6526716dfc4e884cbe6c40b7c95ad58917c374c029257024b6e86e"
+    }
+  },
+  "prediction_method": "ridge Cox PH with function-grouped cross-validation and Harrell C-index",
+  "schema_version": 1,
+  "seed": 20261119,
+  "segments": 6275,
+  "timeout_seconds": 600.0
+}
